@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IKS MCQ Study Tool</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the app */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style for disabled buttons after an answer is selected */
+        button:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+    </style>
+    <script>
+        // Configure Tailwind for dark mode
+        tailwind.config = {
+            darkMode: 'class', // or 'media'
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white transition-colors duration-300">
+
+    <div class="container mx-auto max-w-2xl p-4 sm:p-8">
+        
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-blue-600 dark:text-blue-400">Indian Knowledge System</h1>
+            <p class="text-lg text-gray-700 dark:text-gray-300 mt-1">MCQ Study Tool</p>
+        </header>
+
+        <!-- Quiz Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8">
+            
+            <!-- Score and Progress -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Question <span id="current-question-num">1</span> of <span id="total-questions">172</span>
+                </div>
+                <div class="text-lg font-semibold text-blue-600 dark:text-blue-400">
+                    Score: <span id="score">0</span>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="quiz-area">
+                <div id="question-text" class="text-xl font-semibold mb-6 min-h-[6rem]">
+                    <!-- Question text will be loaded here by JS -->
+                </div>
+                
+                <!-- Options Area -->
+                <div id="options-container" class="flex flex-col gap-3">
+                    <!-- Option buttons will be loaded here by JS -->
+                </div>
+            </div>
+
+            <!-- Final Results Area (Hidden by default) -->
+            <div id="results-area" class="hidden text-center">
+                <h2 class="text-2xl font-bold mb-4">Quiz Complete!</h2>
+                <p class="text-xl mb-6">Your final score is <span id="final-score" class="font-bold text-blue-600 dark:text-blue-400">0</span> out of <span id="total-score" class="font-bold">0</span>.</p>
+            </div>
+
+            <!-- Controls -->
+            <div class="mt-8">
+                <button id="next-btn" class="w-full bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 dark:hover:bg-blue-500 transition-all duration-200 hidden">
+                    Next Question
+                </button>
+                <button id="restart-btn" class="w-full bg-green-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-green-700 dark:hover:bg-green-500 transition-all duration-200 hidden">
+                    Restart Quiz
+                </button>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="text-center mt-6 text-sm text-gray-500 dark:text-gray-400">
+            Click an option to see the correct answer.
+        </footer>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // As requested, 'correctAnswer' is always what was listed as 'a)' in the PDFs.
+        // All questions from both PDFs have been added.
+        const allQuestionsData = [
+            // --- From iksunit2.pdf ---
+            {
+                question: "What is considered the precursor to the Harappan civilization and exhibits early evidence of engineering practices?",
+                correctAnswer: "Sindhu Valley Civilization",
+                incorrectAnswers: ["Mesopotamian Civilization", "Vedic Age", "Egyptian civilization"]
+            },
+            {
+                question: "What are the scientific techniques and methods used to analyze substances like juices, dyes, paints, and cements?",
+                correctAnswer: "Laboratory Technology",
+                incorrectAnswers: ["Metallurgy", "Glass Technology", "Marine Technology"]
+            },
+            {
+                question: "The process of creating objects from glass and pottery is known as:",
+                correctAnswer: "Pottery",
+                incorrectAnswers: ["Painting", "Metallurgy", "Engineering Science and Technology"]
+            },
+            {
+                question: "What is credited with the development of advanced metallurgical techniques?",
+                correctAnswer: "Sindhu Valley Civilization",
+                incorrectAnswers: ["Vedic Age", "Mesopotamian Civilization", "Post-Vedic Record"]
+            },
+            {
+                question: "The famous engineering marvel found in Delhi that showcases the metallurgical expertise of ancient India is:",
+                correctAnswer: "Iron Pillar of Delhi",
+                incorrectAnswers: ["Rakhigarhi", "Mehrgarh", "Taj Mahal"]
+            },
+            {
+                question: "The archaeological site known as \"The Cradle of Indian Civilization\" is:",
+                correctAnswer: "Mehrgarh",
+                incorrectAnswers: ["Rakhigarhi", "Sindhu Valley Civilization", "Iron Pillar of Delhi"]
+            },
+            {
+                question: "Which civilization is known for its advanced urban planning and sophisticated drainage systems?",
+                correctAnswer: "Indus Valley Civilization",
+                incorrectAnswers: ["Egyptian Civilization", "Roman Civilization", "Mesopotamian Civilization"]
+            },
+            {
+                question: "The early urban center of the Indus Valley Civilization is represented by which archaeological site?",
+                correctAnswer: "Mohenjo-daro",
+                incorrectAnswers: ["Mehrgarh", "Harappa", "Lothal"]
+            },
+            {
+                question: "Which civilization is famous for its mastery of dyeing techniques?",
+                correctAnswer: "Indus Vally",
+                incorrectAnswers: ["Mayan", "Egyptian", "Roman"]
+            },
+            {
+                question: "In ancient civilizations, what was used to bind bricks together in their construction?",
+                correctAnswer: "Lime",
+                incorrectAnswers: ["Cement", "Mud", "Sand"]
+            },
+            {
+                question: "The ancient art of glassmaking was highly developed in which civilization?",
+                correctAnswer: "Roman",
+                incorrectAnswers: ["Indus Vally", "Mayan", "Egyptian"]
+            },
+            {
+                question: "What is the process of baking clay to create pottery?",
+                correctAnswer: "Firing",
+                incorrectAnswers: ["Sculpting", "Ceramics", "Glazing"]
+            },
+            {
+                question: "Which element contributes to resistance in metallurgical composition?",
+                correctAnswer: "Phosphorus",
+                incorrectAnswers: ["Copper", "Gold", "Silver"]
+            },
+            {
+                question: "The earliest known example of the extraction of zinc from its ore was found in which civilization?",
+                correctAnswer: "Indus Vally",
+                incorrectAnswers: ["Mayan", "Egyptian", "Roman"]
+            },
+            {
+                question: "The Vedic texts provide insights into ancient Indian knowledge on:",
+                correctAnswer: "Astronomy and Mathematics",
+                incorrectAnswers: ["Textile Manufacturing", "Shipbuilding", "Glassmaking"]
+            },
+            {
+                question: "The Arthashastra, an ancient Indian treatise, discusses topics related to:",
+                correctAnswer: "Statecraft and Economics",
+                incorrectAnswers: ["Yoga and Meditation", "Architecture and Engineering", "Sculpture and Artistry"]
+            },
+            {
+                question: "The Iron Pillar of Delhi is associated with which historical period?",
+                correctAnswer: "Gupta Empire",
+                incorrectAnswers: ["Mughal Empire", "Mauryan Empire", "Chola Dynasty"]
+            },
+            {
+                question: "What makes the Iron Pillar of Delhi unique in terms of its metallurgy?",
+                correctAnswer: "It is remarkably resistant to rust due to its composition",
+                incorrectAnswers: ["It is a pure iron structure", "It was cast using advanced forging techniques", "It is made entirely of gold"]
+            },
+            {
+                question: "Rakhigarhi and Mehrgarh are associated with which civilization?",
+                correctAnswer: "Indus Vally",
+                incorrectAnswers: ["Mayan", "Egyptian", "Sumerian"]
+            },
+            {
+                question: "What does the archaeological site of Rakhigarhi reveal about the Indus Valley Civilization?",
+                correctAnswer: "Evidence of urban planning and settlement",
+                incorrectAnswers: ["Maritime trade routes", "Hieroglyphic writing system", "Advanced pottery techniques"]
+            },
+            {
+                question: "The ancient Harappans have engaged in maritime trade with which region?",
+                correctAnswer: "Mesopotamia",
+                incorrectAnswers: ["Africa", "South America", "Scandinavia"]
+            },
+            {
+                question: "Which advanced engineering technique allowed ancient civilizations to construct seaworthy boats and ships?",
+                correctAnswer: "Sewn Plank Technique",
+                incorrectAnswers: ["Stone Carving", "Adobe Construction", "Thatch Roofing"]
+            },
+            {
+                question: "The cities of the Indus Valley Civilization were known for their:",
+                correctAnswer: "Rectangular street patterns",
+                incorrectAnswers: ["Spiral street patterns", "Circular streets", "Random street patterns"]
+            },
+            {
+                question: "Which language is believed to be associated with Harappan scripts?",
+                correctAnswer: "Dravidian",
+                incorrectAnswers: ["Indo-European", "Sino-Tibetan", "Semitic"]
+            },
+            {
+                question: "What type of laboratory apparatus was commonly used in ancient civilizations for distillation and extraction?",
+                correctAnswer: "Alembic",
+                incorrectAnswers: ["Microscope", "Telescope", "Thermometer"]
+            },
+            {
+                question: "What was commonly used to create the color red during civilization?",
+                correctAnswer: "Iron Oxide",
+                incorrectAnswers: ["Copper Sulfate", "Zinc Oxide", "Lead Carbonate"]
+            },
+            {
+                question: "Ancient glassmakers often used which material to create glass?",
+                correctAnswer: "Silica",
+                incorrectAnswers: ["Gold", "Platinum", "Uranium"]
+            },
+            {
+                question: "What is the primary difference between earthenware and stoneware pottery?",
+                correctAnswer: "Firing temperature",
+                incorrectAnswers: ["Decorative patterns", "Clay composition", "Glazing techniques"]
+            },
+            {
+                question: "What is the process of adding a thin layer of zinc to iron or steel to prevent corrosion?",
+                correctAnswer: "Galvanizing",
+                incorrectAnswers: ["Forging", "Alloying", "Tempering"]
+            },
+            {
+                question: "The ancient technique of lost-wax casting was used for creating:",
+                correctAnswer: "Metal Sculptures",
+                incorrectAnswers: ["Textiles", "Glassware", "Pottery"]
+            },
+            {
+                question: "The concept of \"Vimana\" mentioned in ancient texts is associated with:",
+                correctAnswer: "Aircraft-like vehicles",
+                incorrectAnswers: ["Boats", "Temples", "Forts"]
+            },
+            {
+                question: "The Vedas, ancient Indian scriptures, contain knowledge on:",
+                correctAnswer: "Mathematics and Astronomy",
+                incorrectAnswers: ["Computer programming", "Modern physics", "Microbiology"]
+            },
+            {
+                question: "The Iron Pillar of Delhi is inscribed with a Sanskrit inscription dedicated to which deity?",
+                correctAnswer: "Vishnupad",
+                incorrectAnswers: ["Shiva", "Rama", "Krishna"]
+            },
+            {
+                question: "The Iron Pillar is currently located at which historical site in Delhi?",
+                correctAnswer: "Qutub Complex",
+                incorrectAnswers: ["Red Fort", "Humayun's Tomb", "India Gate"]
+            },
+            {
+                question: "Which ancient Indus Valley Civilization site is considered one of the largest Harappan cities?",
+                correctAnswer: "Rakhigari",
+                incorrectAnswers: ["Harappa", "Mohenjo-daro", "Lothal"]
+            },
+            {
+                question: "The archaeological site of Mehrgarh is situated in modern-day:",
+                correctAnswer: "Pakistan",
+                incorrectAnswers: ["India", "Afghanistan", "Nepal"]
+            },
+            {
+                question: "Ancient mariners often used which celestial body for navigation?",
+                correctAnswer: "Stars",
+                incorrectAnswers: ["Mars", "Moon", "Venus"]
+            },
+            {
+                question: "Which wind pattern is known for bringing heavy rains to the Indian subcontinent?",
+                correctAnswer: "Monsoons",
+                incorrectAnswers: ["Polar easterlies", "Westerlies", "Trade winds"]
+            },
+            {
+                question: "Which river played a significant role in the development of the Indus Valley Civilization?",
+                correctAnswer: "Indus",
+                incorrectAnswers: ["Nile", "Tigris", "Ganges"]
+            },
+            {
+                question: "What was the purpose of the Great Bath found at Mohenjo-Daro?",
+                correctAnswer: "Public bathing and ceremonial use",
+                incorrectAnswers: ["Ritual sacrifice", "Drinking water storage", "Agricultural irrigation"]
+            },
+            {
+                question: "Which civilization is known for its use of a sophisticated drainage system in urban planning?",
+                correctAnswer: "Indus Vally",
+                incorrectAnswers: ["Mayan", "Egyptian", "Sumerian"]
+            },
+            {
+                question: "The use of \"lime plaster\" in construction was prevalent in which civilization?",
+                correctAnswer: "Indus Vally",
+                incorrectAnswers: ["Mayan", "Egyptian", "Sumerian"]
+            },
+            {
+                question: "What is the name for the process of firing pottery at a high temperature to strengthen it?",
+                correctAnswer: "Tempering",
+                incorrectAnswers: ["Glazing", "Sculpting", "Baking"]
+            },
+            {
+                question: "The technique of adding metallic oxides to pottery glazes to achieve specific colors is known as:",
+                correctAnswer: "Majolica",
+                incorrectAnswers: ["Porcelain", "Earthenware", "Stoneware"]
+            },
+            {
+                question: "The Chola dynasty of ancient India is known for their expertise in which metal?",
+                correctAnswer: "Bronze",
+                incorrectAnswers: ["Iron", "Gold", "Silver"]
+            },
+            {
+                question: "What is the process of separating metal from its ore by heating it?",
+                correctAnswer: "Smelting",
+                incorrectAnswers: ["Alloying", "Forging", "Quenching"]
+            },
+            {
+                question: "The concept of \"Yantra\" in ancient texts refers to:",
+                correctAnswer: "Mechanical devices",
+                incorrectAnswers: ["Healing herbs", "Meditation techniques", "Astronomical predictions"]
+            },
+            {
+                question: "The \"Sushruta Samhita\" is an ancient text known for its detailed information on:",
+                correctAnswer: "Surgery and Medicine",
+                incorrectAnswers: ["Mathematics", "Agriculture", "Architecture"]
+            },
+            {
+                question: "What is the approximate height of the Iron Pillar of Delhi?",
+                correctAnswer: "7 meters",
+                incorrectAnswers: ["5 meters", "3 meters", "15 meters"]
+            },
+            {
+                question: "The site of Rakhigarhi is located in which modern-day state of India?",
+                correctAnswer: "Haryana",
+                incorrectAnswers: ["Rajasthan", "Punjab", "Gujarat"]
+            },
+            {
+                question: "What is the significance of the site of Mehrgarh in the context of the Indus Valley Civilization?",
+                correctAnswer: "It is one of the earliest agricultural settlements leading to urbanization",
+                incorrectAnswers: ["It is home to the most advanced architecture", "It was the capital city", "It is the largest city of the civilization"]
+            },
+            {
+                question: "The Iron Pillar of Delhi is made primarily of which metal?",
+                correctAnswer: "Iron",
+                incorrectAnswers: ["Pure Steel", "Silver", "Gold"]
+            },
+            {
+                question: "The \"Konark Sun Temple\" in India is known for its architectural representation of:",
+                correctAnswer: "Chariot wheels",
+                incorrectAnswers: ["Altitudes", "Compass", "Astrolabe"]
+            },
+            {
+                question: "Ancient maritime trade routes connected the Indus Valley Civilization with which civilization?",
+                correctAnswer: "Mesopotamia",
+                incorrectAnswers: ["Roman", "Egyptian", "Sumerian"]
+            },
+            {
+                question: "What was the purpose of the citadel mound in Indus Valley Civilization cities?",
+                correctAnswer: "Administrative and religious center",
+                incorrectAnswers: ["Residential area", "Marketplace", "Agricultural fields"]
+            },
+            {
+                question: "The discovery of which type of artifact at Harappan sites suggests a highly organized trade network?",
+                correctAnswer: "Seal",
+                incorrectAnswers: ["Pottery shard", "Weapon", "Musical instrument"]
+            },
+            {
+                question: "The Indus Valley Civilization is known for its use of:",
+                correctAnswer: "Brick-lined drains",
+                incorrectAnswers: ["Gutter pipes", "Wooden channels", "Stone channels"]
+            },
+            {
+                question: "The use of lime-based cement in construction was a characteristic of which civilization?",
+                correctAnswer: "Roman",
+                incorrectAnswers: ["Mesopotamia", "Egyptian", "Sumerian"]
+            },
+            {
+                question: "Ancient glass beads found at Indus Valley Civilization sites were used for:",
+                correctAnswer: "Trade and ornamentation",
+                incorrectAnswers: ["Cooking", "Medicine", "Religious rituals"]
+            },
+            {
+                question: "The potter's wheel revolutionized pottery-making in ancient times. Evidence of its early use is found in:",
+                correctAnswer: "Mesopotamia Civilization",
+                incorrectAnswers: ["Roman Civilization", "Indus Vally Civilization", "Egyptian Civilization"]
+            },
+            {
+                question: "What was the primary source of copper for the Indus Valley Civilization's metallurgical activities?",
+                correctAnswer: "Ores from Rajasthan and Baluchistan",
+                incorrectAnswers: ["Imported ores from Egypt", "Local riverbed deposits", "Copper-rich soil"]
+            },
+            {
+                question: "The alloy of copper and tin that played a crucial role in ancient metallurgy is known as:",
+                correctAnswer: "Bronze",
+                incorrectAnswers: ["Brass", "Steel", "Iron"]
+            },
+            {
+                question: "The \"Arthashastra\" discusses various aspects of governance, including:",
+                correctAnswer: "Economic policies and administration",
+                incorrectAnswers: ["Music and dance", "Religious rituals", "Poetry and literature"]
+            },
+            {
+                question: "The \"Sulaba Sutras\" are ancient texts that provide knowledge about:",
+                correctAnswer: "Geometry and mathematics for constructing altars",
+                incorrectAnswers: ["Medical treatments", "Astrological predictions", "Musical instruments"]
+            },
+            {
+                question: "The Iron Pillar of Delhi was originally erected at which historical site?",
+                correctAnswer: "Udayagiri",
+                incorrectAnswers: ["Mohenjo-Daro", "Harappa", "Sarnath"]
+            },
+            {
+                question: "The inscription on the Iron Pillar mentions a king who belonged to which dynasty?",
+                correctAnswer: "Gupta",
+                incorrectAnswers: ["Chandra", "Mughal", "Maurya"]
+            },
+            {
+                question: "The ancient city of Lothal was a prominent center for:",
+                correctAnswer: "Trade and maritime activities",
+                incorrectAnswers: ["Textile manufacturing", "Iron smelting", "Bead-making"]
+            },
+            {
+                question: "The people of the Indus Valley Civilization are believed to have used a standardized system of weights and measures made of:",
+                correctAnswer: "Steatite",
+                incorrectAnswers: ["Gold", "Copper", "Silver"]
+            },
+            {
+                question: "Ancient seafaring merchants relied on which natural phenomenon to navigate across long distances?",
+                correctAnswer: "Stars and constellations",
+                incorrectAnswers: ["Magnetic compasses", "Sextants", "Clocks"]
+            },
+            {
+                question: "The construction of the ancient port city of Lothal showcases the Indus Valley Civilization's expertise in:",
+                correctAnswer: "Maritime trade and shipbuilding",
+                incorrectAnswers: ["Monumental architecture", "Irrigation techniques", "Astronomy and observatories"]
+            },
+            {
+                question: "Which advanced technique was used in the construction of the Great Bath of Mohenjo-Daro?",
+                correctAnswer: "Waterproofing using bitumen",
+                incorrectAnswers: ["Marble carving", "Gold leaf application", "Timber framing"]
+            },
+            {
+                question: "The Indus Valley Civilization had a standardized system of weights and measures, with units based on which body part?",
+                correctAnswer: "Cubit",
+                incorrectAnswers: ["Foot", "Finger", "Palm"]
+            },
+            {
+                question: "What evidence suggests the Indus Valley Civilization's participation in long-distance trade?",
+                correctAnswer: "Exotic materials and artifacts",
+                incorrectAnswers: ["Fossils", "Ancient coins", "Written contracts"]
+            },
+            {
+                question: "Which laboratory apparatus was used for distillation and other chemical processes?",
+                correctAnswer: "Alembic",
+                incorrectAnswers: ["Retort", "Test tube", "Pipette"]
+            },
+            {
+                question: "The Indus Valley Civilization was known for producing intricate pottery with designs using:",
+                correctAnswer: "Stamping and incising",
+                incorrectAnswers: ["Sculpting", "Casting", "Weaving"]
+            },
+            {
+                question: "The pottery of the Indus Valley Civilization often featured which animal motifs?",
+                correctAnswer: "Unicorn",
+                incorrectAnswers: ["Horse", "Elephant", "Lion"]
+            },
+            {
+                question: "The \"Harappan tanged spearhead\" is an example of sophisticated metallurgy used for:",
+                correctAnswer: "Weapons",
+                incorrectAnswers: ["Coins", "Jewelry", "Religious artifacts"]
+            },
+            {
+                question: "The Indus Valley Civilization's knowledge of metallurgy is evidenced by their ability to create:",
+                correctAnswer: "Copper-bronze alloys",
+                incorrectAnswers: ["Solid gold objects", "Iron structures", "Platinum ornaments"]
+            },
+            {
+                question: "The \"Aitareya Brahmana\" discusses various rituals, including those related to:",
+                correctAnswer: "Fire and sacrifices",
+                incorrectAnswers: ["Farming techniques", "Medicine and healing", "Marriage ceremonies"]
+            },
+            {
+                question: "The ancient Indian system of water harvesting and storage, known as \"tanka,\" was primarily used in which region?",
+                correctAnswer: "Rajasthan",
+                incorrectAnswers: ["Deccan Plateau", "Himalayas", "Gangetic Plain"]
+            },
+            {
+                question: "The inscription on the Iron Pillar of Delhi mentions the accomplishments of which Gupta king?",
+                correctAnswer: "Chandragupta II",
+                incorrectAnswers: ["Ashoka the Great", "Samudragupta", "Harsha"]
+            },
+            {
+                question: "Which advanced technique was used to make the Iron Pillar from a single piece of iron?",
+                correctAnswer: "Forging",
+                incorrectAnswers: ["Welding", "Casting", "Electroplating"]
+            },
+            {
+                question: "The archaeological site of Dholavira features which unique hydraulic structure?",
+                correctAnswer: "Sophisticated water reservoirs",
+                incorrectAnswers: ["Amphitheater", "Ziggurat", "Observatory"]
+            },
+            {
+                question: "What type of seals was commonly used by the people of the Indus Valley Civilization?",
+                correctAnswer: "Stamp",
+                incorrectAnswers: ["Coin", "Amulet", "Cylinder"]
+            },
+            {
+                question: "The ancient port of Lothal had a unique dockyard with a structure known as:",
+                correctAnswer: "Double-walled dock",
+                incorrectAnswers: ["Floating pontoon", "Lighthouse", "Drawbridge"]
+            },
+            {
+                question: "Which ship is believed to have been used by ancient sailors for maritime trade in the Indian Ocean?",
+                correctAnswer: "Sambuk",
+                incorrectAnswers: ["Caravel", "Galleon", "Longship"]
+            },
+
+            // --- From iksunit3.pdf ---
+            {
+                question: "Which is NOT the element of 'Panchamahabhutas'?",
+                correctAnswer: "Energy",
+                incorrectAnswers: ["Earth & Water", "Fire & Air", "Ether"]
+            },
+            {
+                question: "Which ancient Indian sage proposed the concept of the atom?",
+                correctAnswer: "Kanada",
+                incorrectAnswers: ["Aryabhata", "Brahmagupta", "Charaka"]
+            },
+            {
+                question: "According to Indian knowledge system, what is the source of all life?",
+                correctAnswer: "Prana",
+                incorrectAnswers: ["Karma", "Maya", "Dharma"]
+            },
+            {
+                question: "Which ancient Indian text contains detailed descriptions of the universe?",
+                correctAnswer: "Vedas",
+                incorrectAnswers: ["Upanishads", "Mahabharata", "Ramayana"]
+            },
+            {
+                question: "What is the force that holds the universe together, according to Indian knowledge system?",
+                correctAnswer: "Dharma",
+                incorrectAnswers: ["Gravity", "Electromagnetism", "Karma"]
+            },
+            {
+                question: "Sage Agastya's model of battery was based on which natural phenomenon?",
+                correctAnswer: "Electricity",
+                incorrectAnswers: ["Magnetism", "Gravity", "Sound waves"]
+            },
+            {
+                question: "In the Indian knowledge system, which sage is associated with Vimāna, the concept of aeronautics?",
+                correctAnswer: "Maharishi Bharadwaja",
+                incorrectAnswers: ["Maharishi Bhrigu", "Maharishi Vasistha", "Maharishi Kanva"]
+            },
+            {
+                question: "What is the Indian term for the ancient Vedic concept of cosmology?",
+                correctAnswer: "Vedanga",
+                incorrectAnswers: ["Samhita", "Upanishad", "Brahmana"]
+            },
+            {
+                question: "According to Indian knowledge system, what is the approximate velocity of light?",
+                correctAnswer: "3 lakh yojanas per blink of an eye",
+                incorrectAnswers: ["300,000 meters per second", "186,000 miles per second", "1 parsec per hour"]
+            },
+            {
+                question: "The concept of zero was first introduced by which ancient Indian mathematician?",
+                correctAnswer: "Brahmagupta",
+                incorrectAnswers: ["Bhaskara II", "Aryabhata", "Ramanujan"]
+            },
+            {
+                question: "Which ancient Indian mathematician is credited with the discovery of the mathematical constant π (pi)?",
+                correctAnswer: "Aryabhata",
+                incorrectAnswers: ["Bhaskara II", "Brahmagupta", "Ramanujan"]
+            },
+            {
+                question: "What is the base of the number system used in ancient Indian mathematics?",
+                correctAnswer: "Base 10",
+                incorrectAnswers: ["Base 2", "Base 8", "Base 16"]
+            },
+            {
+                question: "Which theorem, attributed to Pythagoras, was known in ancient Indian mathematics?",
+                correctAnswer: "Brahmagupta's theorem",
+                incorrectAnswers: ["Pythagorean theorem", "Fermat's Last Theorem", "Euclidean theorem"]
+            },
+            {
+                question: "Which ancient Indian mathematician is known for developing Vedic Mathematics?",
+                correctAnswer: "Śrī Bharati Krshna Tīrtha",
+                incorrectAnswers: ["Aryabhata", "Brahmagupta", "Bhaskara II"]
+            },
+            {
+                question: "The Indian mathematician Aryabhata is known for his work on which branch of mathematics?",
+                correctAnswer: "Trigonometry",
+                incorrectAnswers: ["Algebra", "Geometry", "Calculus"]
+            },
+            {
+                question: "What is the approximate circumference of the Earth, as calculated by ancient Indian astronomers?",
+                correctAnswer: "39,968 kilometers",
+                incorrectAnswers: ["30,000 kilometers", "50,000 kilometers", "60,000 kilometers"]
+            },
+            {
+                question: "What is the name of the ancient Indian text that describes the history and culture of astronomy?",
+                correctAnswer: "Surya Siddhanta",
+                incorrectAnswers: ["Siddhnatha siromani", "Aryabhatiya", "Brahma Sphuta Siddhanta"]
+            },
+            {
+                question: "Which celestial body is considered the source of light and energy in the Indian knowledge system?",
+                correctAnswer: "Sun",
+                incorrectAnswers: ["Moon", "Earth", "Jupiter"]
+            },
+            {
+                question: "Which celestial body is believed to influence human emotions and behavior according to Indian astrology?",
+                correctAnswer: "Moon",
+                incorrectAnswers: ["Mercury", "Venus", "Mars"]
+            },
+            {
+                question: "What causes a solar eclipse, according to the Indian knowledge system?",
+                correctAnswer: "Moon passing between the Sun and the Earth",
+                incorrectAnswers: ["Earth passing between the Sun and the Moon", "Alignment of the planets in the solar system", "Random cosmic events"]
+            },
+            {
+                question: "What is the scientific term for the spinning of the Earth on its axis?",
+                correctAnswer: "Rotation",
+                incorrectAnswers: ["Revolution", "Orbit", "Precession"]
+            },
+            {
+                question: "What is the value of zero in the ancient Indian numeral system?",
+                correctAnswer: "Shunya",
+                incorrectAnswers: ["Ek", "Dash", "Gyarah"]
+            },
+            {
+                question: "What is the value of pi (π) in the Indian mathematical system?",
+                correctAnswer: "3.1416",
+                incorrectAnswers: ["3", "3 1/7", "Infinite"]
+            },
+            {
+                question: "Which Indian mathematician is known for his contributions to the concept of infinity?",
+                correctAnswer: "Ramanujan",
+                incorrectAnswers: ["Aryabhata", "Brahmagupta", "Bhaskara II"]
+            },
+            {
+                question: "What is the square of the hypotenuse in a right-angled triangle, according to the Pythagorean theorem?",
+                correctAnswer: "Sum of the squares of the other two sides",
+                incorrectAnswers: ["Difference of the squares of the other two sides", "Product of the other two sides", "Division of the other two sides"]
+            },
+            {
+                question: "The concept of Vedic mathematics is based on which ancient Indian texts?",
+                correctAnswer: "Vedas",
+                incorrectAnswers: ["Upanishads", "Mahabharata", "Ramayana"]
+            },
+            {
+                question: "Which ancient Indian mathematician is known for his contributions to the concept of zero?",
+                correctAnswer: "Brahmagupta",
+                incorrectAnswers: ["Aryabhata", "Bhaskara II", "Ramanujan"]
+            },
+            {
+                question: "What is the value of e (the base of the natural logarithm) in the Indian mathematical system?",
+                correctAnswer: "2.718",
+                incorrectAnswers: ["2", "3", "3.1416"]
+            },
+            {
+                question: "Which Indian mathematician is known for his discovery of the Fibonacci sequence?",
+                correctAnswer: "Virahanka",
+                incorrectAnswers: ["Bhaskara II", "Brahmagupta", "Hemachandra"]
+            },
+            {
+                question: "What is the sum of all angles in a triangle, according to Euclidean geometry?",
+                correctAnswer: "180 degrees",
+                incorrectAnswers: ["90 degrees", "270 degrees", "360 degrees"]
+            },
+            {
+                question: "What is the sum of all angles in a quadrilateral, according to Euclidean geometry?",
+                correctAnswer: "360 degrees",
+                incorrectAnswers: ["90 degrees", "180 degrees", "270 degrees"]
+            },
+            {
+                question: "Which ancient Indian mathematician is known for his work on algebraic equations?",
+                correctAnswer: "Brahmagupta",
+                incorrectAnswers: ["Aryabhata", "Bhaskara II", "Ramanujan"]
+            },
+            {
+                question: "Which Indian mathematician is known for his work on the concept of logarithms?",
+                correctAnswer: "Srinivasa Ramanujan",
+                incorrectAnswers: ["Aryabhata", "Brahmagupta", "Bhaskara II"]
+            },
+            {
+                question: "Who is best known for his stupendous work in quantum mechanics?",
+                correctAnswer: "Satyendra nath bose",
+                incorrectAnswers: ["Hemachandra", "Ramanujan", "Bhaskara II"]
+            },
+            {
+                question: "What is the concept of the zeroth law of thermodynamics?",
+                correctAnswer: "Heat flow and temperature equilibrium",
+                incorrectAnswers: ["Conservation of energy", "Entropy and disorder", "Quantum mechanics"]
+            },
+            {
+                question: "Which Indian mathematician is known for his contributions to the concept of complex numbers?",
+                correctAnswer: "Brahmagupta",
+                incorrectAnswers: ["Aryabhata", "Srinivasa Ramanujan", "Bhaskara II"]
+            },
+            {
+                question: "According to Indian knowledge system, what is the ultimate reality?",
+                correctAnswer: "Brahman",
+                incorrectAnswers: ["Atman", "Maya", "Karma"]
+            },
+            {
+                question: "According to Indian knowledge system, which of these is not the cause of all suffering?",
+                correctAnswer: "Jealousy",
+                incorrectAnswers: ["Ignorance", "Fear", "Ego"]
+            },
+            {
+                question: "What is the ancient Indian term for the study of time and its measurement?",
+                correctAnswer: "Kala Vidya",
+                incorrectAnswers: ["Moksha", "Samsara", "Karma"]
+            },
+            {
+                question: "Who proposed the concept of Sankhya philosophy in the Indian knowledge system?",
+                correctAnswer: "Kapila",
+                incorrectAnswers: ["Kanada", "Charaka", "Sushruta"]
+            },
+            {
+                question: "According to Indian knowledge system, what is the purpose of human life?",
+                correctAnswer: "Self-realization and liberation",
+                incorrectAnswers: ["Material success", "Pleasure and enjoyment", "Serving society"]
+            },
+            {
+                question: "Who proposed the concept of Ayurveda in the Indian knowledge system?",
+                correctAnswer: "Charaka",
+                incorrectAnswers: ["Kanada", "Sushruta", "Patanjali"]
+            },
+            {
+                question: "According to Indian knowledge system, what is the ultimate goal of yoga?",
+                correctAnswer: "Self-realization and union with the divine",
+                incorrectAnswers: ["Physical fitness", "Mental peace", "Physical fitness"]
+            },
+            {
+                question: "Who is considered the father of Indian mathematics?",
+                correctAnswer: "Aryabhata",
+                incorrectAnswers: ["Brahmagupta", "Bhaskara II", "Pingala"]
+            },
+            {
+                question: "What is the Indian term for the concept of \"cosmic order\" or \"universal harmony\"?",
+                correctAnswer: "Dharma",
+                incorrectAnswers: ["Karma", "Moksha", "Maya"]
+            },
+            {
+                question: "Vedic Maths primarily deals with which of the following?",
+                correctAnswer: "Arithmetic and Algebra",
+                incorrectAnswers: ["Algebra and Geometry", "Trigonometry and Calculus", "Calculus and Probability"]
+            },
+            {
+                question: "How many main Vedic Sutras (aphorisms) are there in Vedic Mathematics?",
+                correctAnswer: "16",
+                incorrectAnswers: ["12", "24", "8"]
+            },
+            {
+                question: "Which Vedic Sutra is used for multiplication?",
+                correctAnswer: "Urdhva-Tiryagbhyam Sutra",
+                incorrectAnswers: ["Anurupyena Sutra", "Nikhilam Sutra", "Paravartya Yojayet Sutra"]
+            },
+            {
+                question: "Vedic Maths includes techniques for quick calculations using which number system?",
+                correctAnswer: "Decimal Number System",
+                incorrectAnswers: ["Binary Number System", "Octal Number System", "Base 10 Number System"]
+            },
+            {
+                question: "Vedic Maths is known for promoting mental calculations and:",
+                correctAnswer: "Speed and accuracy in calculations",
+                incorrectAnswers: ["Abacus usage", "Paper and pencil methods", "Use of slide rule"]
+            },
+            {
+                question: "What does the term \"Vimāna\" refer to in Indian texts?",
+                correctAnswer: "Aerial vehicles or flying machines",
+                incorrectAnswers: ["Water vessels used for trading", "Ancient weapons of war", "Sacred temples"]
+            },
+            {
+                question: "According to ancient Indian texts, Vimānas were used for:",
+                correctAnswer: "Aerial vehicles or flying machines",
+                incorrectAnswers: ["Water vessels used for trading", "Ancient weapons of war", "SacDred temples"]
+            },
+            {
+                question: "According to ancient Indian texts, Vimānas were used for:",
+                correctAnswer: "Aerial travel and transportation",
+                incorrectAnswers: ["Underwater exploration", "Agricultural purposes", "Religious ceremonies"]
+            },
+            {
+                question: "Which ancient Indian epic mentions Vimānas and their usage in battles?",
+                correctAnswer: "Mahabharata",
+                incorrectAnswers: ["Ramayana", "Bhagavad Gita", "Rigveda"]
+            },
+            {
+                question: "Who is often credited with building and using Vimānas in ancient Indian mythology?",
+                correctAnswer: "Devas (Gods) and Rishis (Sages)",
+                incorrectAnswers: ["Demons (Asuras) and Nagas (Serpents)", "Kings and Warriors", "Brahmins (Priests) and Scholars"]
+            },
+            {
+                question: "The concept of Vimānas is most prominently found in which ancient Indian scriptures?",
+                correctAnswer: "Vedas and Puranas",
+                incorrectAnswers: ["Upanishads", "Manusmriti", "Aranyakas"]
+            },
+            {
+                question: "The term \"Vimāna\" is derived from which Sanskrit word?",
+                correctAnswer: "Vimaan",
+                incorrectAnswers: ["Vayu", "Vriksha", "Vahana"]
+            },
+            {
+                question: "The descriptions of Vimānas are also found in texts from which other ancient civilization?",
+                correctAnswer: "Sumerian",
+                incorrectAnswers: ["Egyptian", "Chinese", "Greek"]
+            },
+            {
+                question: "Which archaeological discovery supported the possibility of ancient batteries like the one described by Sage Agastya?",
+                correctAnswer: "The Mohenjo-Daro excavations",
+                incorrectAnswers: ["The Harappa excavations", "The Ajanta Caves inscriptions", "The Ajanta Caves inscriptions"] // Note: d is a duplicate
+            },
+            {
+                question: "The concept of Sage Agastya's battery is also associated with ancient Indian knowledge in the field of:",
+                correctAnswer: "Alchemy",
+                incorrectAnswers: ["Medicine", "Astronomy", "Architecture"]
+            },
+            {
+                question: "According to Agastya Samhita, what applications were envisioned for the battery's electricity?",
+                correctAnswer: "Illumination and electroplating",
+                incorrectAnswers: ["Transportation and communication", "Weather prediction and rainmaking", "Healing and curing diseases"]
+            },
+            {
+                question: "What is the historical significance of Sage Agastya's battery?",
+                correctAnswer: "It is considered an early example of battery technology",
+                incorrectAnswers: ["It was used in warfare", "It was used for medical purposes", "It was used to power ancient temples"]
+            },
+            {
+                question: "What is the approximate time period for which the battery can produce electricity, as mentioned in the Agastya Samhita?",
+                correctAnswer: "A few days",
+                incorrectAnswers: ["A few minutes", "A few weeks", "A few weeks"] // Note: c and d are duplicates
+            },
+            {
+                question: "For generating electricity, Sage Agastya has not used the following material:",
+                correctAnswer: "Magnesium",
+                incorrectAnswers: ["Copper plate", "Copper sulphate", "One earthen pot"]
+            },
+            {
+                question: "According to Sage Agastya's model, what is the primary material used to construct the battery?",
+                correctAnswer: "Copper",
+                incorrectAnswers: ["Gold", "Iron", "Silver"]
+            },
+            {
+                question: "Vedic cosmology divides the universe into how many main realms or lokas?",
+                correctAnswer: "7",
+                incorrectAnswers: ["5", "6", "11"]
+            },
+            {
+                question: "Which of the following is a concept in Vedic cosmology that correlates with the modern idea of the Big Bang theory?",
+                correctAnswer: "Hiranyagarbha",
+                incorrectAnswers: ["Samsara", "Purusha", "Brahma"]
+            },
+            {
+                question: "The Vedic concept of \"Yugas\" corresponds to which modern scientific concept?",
+                correctAnswer: "Geological ages",
+                incorrectAnswers: ["Solar eclipses", "Seasons", "Lunar phases"]
+            },
+            {
+                question: "According to Vedic cosmology, the Earth is considered to be:",
+                correctAnswer: "A sphere",
+                incorrectAnswers: ["Flat", "Hollow", "Pyramid-shaped"]
+            },
+            {
+                question: "According to Vedic cosmology, the universe is believed to be:",
+                correctAnswer: "Infinite and cyclical",
+                incorrectAnswers: ["Finite and linear", "Expanding exponentially", "Static and unchanging"]
+            },
+            {
+                question: "In ancient Indian astronomy, what term is used for the study of astronomical positions, movements, and timekeeping?",
+                correctAnswer: "Jyotish",
+                incorrectAnswers: ["Ayurveda", "Tantra", "Vedanta"]
+            },
+            {
+                question: "The ancient Indian text \"Surya Siddhanta\" deals with the study of:",
+                correctAnswer: "Astronomy and Sun",
+                incorrectAnswers: ["Earthquakes and Volcanoes", "Lunar cycles and Tides", "Solar energy and Sustainable development"]
+            },
+            {
+                question: "In Indian astronomy, what term is used for the equinox, when the length of day and night is approximately equal?",
+                correctAnswer: "Vishuva",
+                incorrectAnswers: ["Diwali", "Pongal", "Makar Sankranti"]
+            },
+            {
+                question: "The \"Jantar Mantar\" observatories in Jaipur, Delhi, and other cities were built during the reign of which Indian king?",
+                correctAnswer: "Maharaja Sawai Jai Singh II",
+                incorrectAnswers: ["Ashoka the Great", "Akbar the Great", "Chandragupta Maurya"]
+            },
+            {
+                question: "In Indian astronomical tradition, what term is used for the \"lunar mansion,\" which is one of the 27 divisions of the zodiac?",
+                correctAnswer: "Nakshatra",
+                incorrectAnswers: ["Mahalaya", "Samvatsara", "Veda"]
+            },
+            {
+                question: "What ancient Indian mathematician and astronomer is known for his groundbreaking work \"Aryabhatiya\"?",
+                correctAnswer: "Aryabhata",
+                incorrectAnswers: ["Brahmagupta", "Bhaskara II", "Varahamihira"]
+            },
+            {
+                question: "The \"Kerala school of astronomy and mathematics\" made significant contributions to trigonometry and developed what concept in calculus?",
+                correctAnswer: "Infinite series",
+                incorrectAnswers: ["Quadratic equations", "Pythagorean theorem", "Exponential growth"]
+            },
+            {
+                question: "The \"Chandra Grahan\" and \"Surya Grahan\" are the Indian terms for:",
+                correctAnswer: "Lunar Eclipse and Solar Eclipse, respectively",
+                incorrectAnswers: ["Comet and Meteor, respectively", "Planets and Stars, respectively", "Equinox and Solstice, respectively"]
+            },
+            {
+                question: "In Indian astronomy, the \"Zodiac\" is divided into how many equal parts, each known as a \"Rashi\"?",
+                correctAnswer: "12",
+                incorrectAnswers: ["27", "9", "36"]
+            },
+            {
+                question: "Which number system uses only two symbols, 0 and 1, to represent all values?",
+                correctAnswer: "Binary Number System",
+                incorrectAnswers: ["Decimal Number System", "Octal Number System", "Roman Numeral System"]
+            },
+            {
+                question: "Pythagoras Theorem is used to find the relationship between the sides of which type of triangle?",
+                correctAnswer: "Right-angled Triangle",
+                incorrectAnswers: ["Equilateral Triangle", "Isosceles Triangle", "Scalene Triangle"]
+            },
+            {
+                question: "Which number system has a base of 16 and uses the symbols 0-9 and A-F to represent values?",
+                correctAnswer: "Hexadecimal Number System",
+                incorrectAnswers: ["Decimal Number System", "Binary Number System", "Octal Number System"]
+            },
+            {
+                question: "The hypotenuse of a right-angled triangle can be found using Pythagoras Theorem, which states:",
+                correctAnswer: "$c^{2}=a^{2}+b^{2}$",
+                incorrectAnswers: ["$a^{2}+b^{2}=c^{2}$", "$a^{2}=b^{2}+c^{2}$", "$b^{2}-c^{2}=a^{2}$"]
+            },
+            {
+                question: "Which ancient Indian sage is credited with formulating the concept of \"Sankhya,\" a philosophical system that discusses the nature of the universe and matter?",
+                correctAnswer: "Kapila",
+                incorrectAnswers: ["Vyasa", "Patanjali", "Gautama"]
+            },
+            {
+                question: "The theory of \"Akasha\" in Indian thought refers to:",
+                correctAnswer: "The cosmic space or ether",
+                incorrectAnswers: ["The physical body (Deha)", "The realm of the gods (Devaloka)", "The process of self-realization (Atma Jnana)"]
+            },
+            {
+                question: "According to Indian cosmology, the present age is known as:",
+                correctAnswer: "Kali Yuga",
+                incorrectAnswers: ["Satya Yuga", "Treta Yuga", "Dvapara Yuga"]
+            }
+        ];
+
+        // --- DOM Elements ---
+        let questionText, optionsContainer, nextBtn, restartBtn;
+        let scoreElement, currentQuestionNumElement, totalQuestionsElement;
+        let quizArea, resultsArea, finalScoreElement, totalScoreElement;
+
+        // --- Quiz State ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+
+        // --- Utility Function: Shuffle an array (Fisher-Yates) ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- Function to Start/Restart the Quiz ---
+        function startQuiz() {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            shuffledQuestions = [...allQuestionsData];
+            shuffleArray(shuffledQuestions); // Shuffle the order of questions
+
+            // Update UI
+            scoreElement.textContent = score;
+            totalQuestionsElement.textContent = shuffledQuestions.length;
+            totalScoreElement.textContent = shuffledQuestions.length;
+            
+            // Hide results, show quiz
+            resultsArea.classList.add('hidden');
+            quizArea.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            restartBtn.classList.add('hidden');
+
+            // Load the first question
+            loadQuestion();
+        }
+
+        // --- Function to Load a Question ---
+        function loadQuestion() {
+            // Get the current question
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+
+            // Update question text and number
+            questionText.textContent = currentQuestion.question;
+            currentQuestionNumElement.textContent = currentQuestionIndex + 1;
+
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+
+            // Create and shuffle options
+            const options = [...currentQuestion.incorrectAnswers, currentQuestion.correctAnswer];
+            shuffleArray(options); // This jumbles the options!
+
+            // Create buttons for each option
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                // Base styles for option buttons
+                button.className = "w-full p-4 bg-gray-100 dark:bg-gray-700 rounded-lg text-left text-gray-800 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200 border-2 border-transparent";
+                
+                // Add click event listener
+                button.addEventListener('click', () => selectAnswer(button, option));
+                
+                optionsContainer.appendChild(button);
+            });
+
+            // Hide the 'Next' button
+            nextBtn.classList.add('hidden');
+        }
+
+        // --- Function to Handle Answer Selection ---
+        function selectAnswer(selectedButton, selectedOption) {
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const allOptionButtons = optionsContainer.querySelectorAll('button');
+            const isCorrect = (selectedOption === currentQuestion.correctAnswer);
+
+            // Disable all buttons
+            allOptionButtons.forEach(btn => {
+                btn.disabled = true;
+                // Remove hover effects
+                btn.classList.remove('hover:bg-gray-200', 'dark:hover:bg-gray-600');
+            });
+
+            if (isCorrect) {
+                // Correct answer
+                score++;
+                scoreElement.textContent = score;
+                // Style selected button as correct
+                selectedButton.classList.remove('bg-gray-100', 'dark:bg-gray-700');
+                selectedButton.classList.add('bg-green-100', 'dark:bg-green-900', 'border-green-500', 'font-semibold');
+            } else {
+                // Incorrect answer
+                // Style selected button as incorrect
+                selectedButton.classList.remove('bg-gray-100', 'dark:bg-gray-700');
+                selectedButton.classList.add('bg-red-100', 'dark:bg-red-900', 'border-red-500', 'font-semibold');
+                
+                // Find and highlight the correct answer
+                allOptionButtons.forEach(btn => {
+                    if (btn.textContent === currentQuestion.correctAnswer) {
+                        btn.classList.remove('bg-gray-100', 'dark:bg-gray-700');
+                        btn.classList.add('bg-green-100', 'dark:bg-green-900', 'border-green-500', 'font-semibold');
+                    }
+                });
+            }
+
+            // Show 'Next' or 'Restart' button
+            if (currentQuestionIndex < shuffledQuestions.length - 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                // End of quiz
+                showResults();
+            }
+        }
+
+        // --- Function to go to the Next Question ---
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        // --- Function to Show Final Results ---
+        function showResults() {
+            quizArea.classList.add('hidden');
+            resultsArea.classList.remove('hidden');
+            restartBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            finalScoreElement.textContent = score;
+        }
+
+        // --- Initialize the Quiz on Page Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get all DOM elements
+            questionText = document.getElementById('question-text');
+            optionsContainer = document.getElementById('options-container');
+            nextBtn = document.getElementById('next-btn');
+            restartBtn = document.getElementById('restart-btn');
+            scoreElement = document.getElementById('score');
+            currentQuestionNumElement = document.getElementById('current-question-num');
+            totalQuestionsElement = document.getElementById('total-questions');
+            quizArea = document.getElementById('quiz-area');
+            resultsArea = document.getElementById('results-area');
+            finalScoreElement = document.getElementById('final-score');
+            totalScoreElement = document.getElementById('total-score');
+
+            // Add event listeners
+            nextBtn.addEventListener('click', nextQuestion);
+            restartBtn.addEventListener('click', startQuiz);
+
+            // Start the quiz!
+            startQuiz();
+        });
+    </script>
+</body>
+</html>
